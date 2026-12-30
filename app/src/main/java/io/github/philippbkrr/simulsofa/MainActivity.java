@@ -8,7 +8,10 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.InputType;
 import android.view.Gravity;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -55,6 +58,8 @@ public class MainActivity extends Activity {
         roomInput.setSingleLine(true);
         roomInput.setTextColor(Color.WHITE);
         roomInput.setMinEms(10);
+        roomInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        roomInput.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         String saved = probe.savedRoom();
         roomInput.setText(RoomCode.normalize(saved) == null ? "" : saved);
         row0.addView(roomInput);
@@ -72,9 +77,13 @@ public class MainActivity extends Activity {
         serverInput = new EditText(this);
         serverInput.setSingleLine(true);
         serverInput.setTextColor(Color.WHITE);
-        serverInput.setMinEms(18);
+        serverInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        serverInput.setImeOptions(EditorInfo.IME_ACTION_DONE | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         serverInput.setText(probe.serverUrl());
-        rowS.addView(serverInput);
+        // Full width, so that "down" on the remote reaches the field from every button above it
+        rowS.addView(serverInput, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        serverInput.setId(View.generateViewId());
+        for (int i = 0; i < row0.getChildCount(); i++) row0.getChildAt(i).setNextFocusDownId(serverInput.getId());
 
         LinearLayout row1 = row(); root.addView(row1);
         button(row1, "Zugriff erlauben", this::openAccessSettings);
@@ -99,7 +108,9 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         // Tastatur nicht automatisch oeffnen; Fokus auf den ersten Knopf (Fernbedienung)
-        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        // Pan instead of resize: when the keyboard shrank the window, the server field vanished and lost the focus
+        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+                | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
         leaderBtn.requestFocus();
         refresh();
     }

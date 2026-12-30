@@ -106,6 +106,8 @@ final class SyncV3 {
     private boolean prevPlaying = false;
     private long prevPos = -1, prevAt = 0;
     private long userReqUntil = 0;
+    private boolean ownPlayLast = false;       // last own command was play (not pause)
+    private long userPauseAt = -1;             // the viewer paused here and the leader has not followed yet
 
     // ======================================================================
     // Messung der Anlauf- und Anhaltezeit (bei jeder Rolle)
@@ -116,6 +118,8 @@ final class SyncV3 {
         pendingPlayFrom = Probe.estimate(s);
         pendingPlayCall = SystemClock.elapsedRealtime();
         ownCmdAt = pendingPlayCall;
+        ownPlayLast = true;
+        prevPlaying = false;                   // count a pause only after the app has reported PLAYING again
         c.getTransportControls().play();
     }
 
@@ -124,6 +128,8 @@ final class SyncV3 {
         pendingPausePos = Probe.estimate(s);
         pendingPauseCall = Probe.isPlaying(s) ? SystemClock.elapsedRealtime() : -1;
         ownCmdAt = SystemClock.elapsedRealtime();
+        ownPlayLast = false;
+        userPauseAt = -1;
         c.getTransportControls().pause();
     }
 
@@ -414,7 +420,7 @@ final class SyncV3 {
         if (r.playing != playing) {
             if (now - lastResyncAsk > 5000) {
                 if (r.playing) { send("X", "resync|-"); p.logEvent("bitte_resync", "zustand"); }
-                else { callPause(c); }
+                else { callPause(c); c.getTransportControls().seekTo(r.pos); }   // also catch up on a pause missed while offline
                 lastResyncAsk = now;
                 return r.playing ? "resync (zustand)" : "pause (zustand)";
             }
@@ -487,16 +493,26 @@ final class SyncV3 {
                 send("X", "useek|" + pos);
                 out = "Sprung hier -> Leader springt mit";
                 p.logEvent("follower_bedienung", "sprung;pos=" + pos + ";um=" + jump);
-            } else if (prevPlaying && !playing && r.playing) {
-                send("X", "upause|" + pos);
-                out = "Pause hier -> Leader pausiert";
-                p.logEvent("follower_bedienung", "pause;pos=" + pos);
             } else if (!prevPlaying && playing && !r.playing) {
                 send("X", "uplay|" + pos);
                 out = "Play hier -> gemeinsamer Start";
                 p.logEvent("follower_bedienung", "play;pos=" + pos);
             }
             if (out != null) { userReqUntil = now + 4000; driftWin.clear(); }
+        }
+        // Pause by the viewer: the app was playing, now it is paused, and the sync did not ask for it. This also counts
+        // right after a joint start or a correction. It is repeated until the leader has paused.
+        if (playing || !r.playing && !r.busy) userPauseAt = -1;
+        else if (prevPlaying && (ownPlayLast || free) && prepSeq < 0 && scheduled == null) userPauseAt = now;
+        if (out == null && userPauseAt >= 0) {
+            boolean settled = free || now - userPauseAt >= 400;   // apps may flicker briefly after a start
+            if (settled && !r.busy && now >= userReqUntil) {
+                send("X", "upause|" + pos);
+                userReqUntil = now + 1500;
+                p.logEvent("follower_bedienung", "pause;pos=" + pos);
+            }
+            driftWin.clear();
+            out = "Pause hier -> Leader pausiert";
         }
         prevPlaying = playing;
         prevPos = pos; prevAt = now;
@@ -590,7 +606,11 @@ final class SyncV3 {
             } else if (kind.equals("X") && f.length >= 5 && phase.isEmpty() && c != null) {
                 followersSeen.put(from, now);
                 if (f[3].equals("upause")) {
-                    if (Probe.isPlaying(c.getPlaybackState())) callPause(c);
+                    if (Probe.isPlaying(c.getPlaybackState())) {
+                        // Let leaderObserve report this pause even right after a start
+                        suppressUntil = 0; lastPlaying = true; lastPos = Probe.estimate(c.getPlaybackState()); lastPosAt = now;
+                        callPause(c);
+                    }
                     p.logEvent("follower_pause_uebernommen", "pos=" + f[4]);
                 } else if (f[3].equals("uplay")) {
                     if (!Probe.isPlaying(c.getPlaybackState())) callPlay(c);
