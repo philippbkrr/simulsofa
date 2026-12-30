@@ -1,0 +1,21 @@
+# RELAY_HOST in einer .env-Datei setzen, z. B. RELAY_HOST=relay.example
+services:
+  relay:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      TRUST_PROXY: "1"   # nur hinter einem Reverse-Proxy, der X-Forwarded-For selbst setzt
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/',timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.simulsofa.rule=Host(`${RELAY_HOST:?RELAY_HOST fehlt}`)
+      - traefik.http.routers.simulsofa.entrypoints=websecure
+      - traefik.http.routers.simulsofa.tls.certresolver=letsencrypt
+      - traefik.http.services.simulsofa.loadbalancer.server.port=8080

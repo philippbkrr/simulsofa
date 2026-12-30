@@ -1,0 +1,11 @@
+build/
+.gradle/
+local.properties
+dist/
+ergebnisse/
+*.apk
+*.jks
+*.keystore
+.env
+__pycache__/
+*.patch

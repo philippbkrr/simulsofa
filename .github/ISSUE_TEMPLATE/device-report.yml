@@ -1,0 +1,48 @@
+name: Device report / Gerätebericht
+description: Tell us which TV and streaming app work. "Does not work" helps too. / Auch auf Deutsch.
+title: "[Device] "
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out IP addresses, room codes, account names and anything else private.
+  - type: input
+    id: device
+    attributes:
+      label: TV or stick, and Android version
+      placeholder: Brand and model, Android TV 11
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: Streaming app and its version
+    validations:
+      required: true
+  - type: input
+    id: simulsofa
+    attributes:
+      label: SimulSofa version
+      placeholder: 0.4-dev
+    validations:
+      required: true
+  - type: dropdown
+    id: position
+    attributes:
+      label: Does SimulSofa show a playback position?
+      options: ["Yes", "No", "Not tested"]
+    validations:
+      required: true
+  - type: checkboxes
+    id: control
+    attributes:
+      label: What can SimulSofa control?
+      options:
+        - label: Pause
+        - label: Play
+        - label: Seek
+  - type: textarea
+    id: notes
+    attributes:
+      label: How did you test, and what happened?
+    validations:
+      required: true
