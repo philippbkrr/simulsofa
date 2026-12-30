@@ -6,6 +6,7 @@ SimulSofa überträgt nur Steuersignale (Play, Pause, Position), kein Bild und k
 
 - Auf beiden Seiten einen Fernseher oder Stick mit **Android TV oder Google TV**. Samsung, LG und Apple TV gehen noch nicht, Fire TV ist ungetestet.
 - Dieselbe Streaming-App. Lesen und Steuern klappt mit **YouTube, Prime Video und Apple TV**, Netflix geht noch nicht.
+- Die App von der [Download-Seite](https://github.com/philippbkrr/simulsofa/releases).
 - Die Adresse eines SimulSofa-Servers, siehe `relay/`.
 - Für die Einrichtung meistens einen Laptop mit `adb` im selben WLAN.
 
@@ -16,7 +17,7 @@ SimulSofa überträgt nur Steuersignale (Play, Pause, Position), kein Bild und k
 
 ```
 adb connect 192.168.178.42
-adb install -r simulsofa.apk
+adb install simulsofa-0.4.0-preview.1.apk
 adb shell cmd notification allow_listener io.github.philippbkrr.simulsofa/io.github.philippbkrr.simulsofa.ProbeListener
 ```
 

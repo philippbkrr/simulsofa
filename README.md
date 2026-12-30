@@ -35,18 +35,28 @@ Known problem: if the follower presses pause at the moment SimulSofa is correcti
 
 ## Try it
 
-You need JDK 17 and the Android SDK with platform 34. Set `ANDROID_HOME` or create `local.properties`.
+Download the APK from the [releases page](https://github.com/philippbkrr/simulsofa/releases) and install it on both TVs:
 
 ```bash
-./gradlew :app:assembleDebug
 adb connect <tv-ip>
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install simulsofa-0.4.0-preview.1.apk
 adb shell cmd notification allow_listener io.github.philippbkrr.simulsofa/io.github.philippbkrr.simulsofa.ProbeListener
 ```
 
 The last command lets SimulSofa see and control playback in other apps. Then open SimulSofa on both TVs, enter the same server address and room code, and choose leader on one and follower on the other. The full guide is in [ANLEITUNG_ONLINE.md](ANLEITUNG_ONLINE.md) (German).
 
 There is no public server. You need to run your own relay.
+
+### Build it yourself
+
+You need JDK 17 and the Android SDK with platform 34. Set `ANDROID_HOME` or create `local.properties`.
+
+```bash
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+This is the debug build. It is signed differently, so uninstall the downloaded app first. It also contains test commands and the home network mode.
 
 ## Run your own relay
 
@@ -91,6 +101,7 @@ SimulSofa hält die Streaming-Apps auf zwei Android-Fernsehern in zwei Wohnungen
 
 Version 0.3 lief im Praxistest 53 Minuten YouTube ohne Korrektur. Version 0.4 ist im Emulator mit einem simulierten Player getestet, aber noch auf keinem echten Fernseher. Netflix geht noch nicht. Einen öffentlichen Server gibt es nicht, du brauchst einen eigenen.
 
+- App herunterladen: [Vorabversion](https://github.com/philippbkrr/simulsofa/releases)
 - Einrichten und verbinden: [ANLEITUNG_ONLINE.md](ANLEITUNG_ONLINE.md)
 - Geräte und Streaming-Apps prüfen: [TESTANLEITUNG.md](TESTANLEITUNG.md)
 - Änderungen und Teststand: [AENDERUNGEN.md](AENDERUNGEN.md)
