@@ -4,7 +4,7 @@
 
 [Deutsche Kurzfassung](#deutsche-kurzfassung)
 
-> **Status: very early development (0.4-dev).** Setup usually needs a laptop with `adb`. The app's interface and most code comments are still in German.
+> **Status: very early development (0.4.0-preview.1).** Setup usually needs a laptop with `adb`. The app's interface and most code comments are still in German.
 
 ## Why this exists
 
@@ -29,7 +29,9 @@ The app reads and controls the media session that the streaming app publishes on
 
 **Real-world test, 20 December 2026, version 0.3:** two TVs in two homes played YouTube for 53 minutes without a single correction, which means they stayed below the 80 ms correction threshold. In the first 5 seconds or so after a start they were 13 to 250 ms apart, after a seek 527 ms, then below 25 ms. These numbers come from the positions YouTube reports. Picture and sound were not measured.
 
-**Version 0.4-dev** passes its automated tests but has not been tested on a TV yet. Details are in [AENDERUNGEN.md](AENDERUNGEN.md) (German).
+**Version 0.4 has not run on a real TV yet.** It was tested with two Android TV emulators (Android 14) and a simulated player, not with a real streaming app. Play, pause and seek reached the other side every time. In a 10-minute run the two were 33 ms apart (median, measurement error up to about ±33 ms, higher at the start) without a correction. Details are in [AENDERUNGEN.md](AENDERUNGEN.md) (German).
+
+Known problem: if the follower presses pause at the moment SimulSofa is correcting the playback itself, both may keep playing. Press pause again.
 
 ## Try it
 
@@ -87,7 +89,7 @@ SimulSofa ist mit Hilfe von Claude entstanden, einer KI von Anthropic. Das Proje
 
 SimulSofa hält die Streaming-Apps auf zwei Android-Fernsehern in zwei Wohnungen synchron. Übertragen werden nur Play, Pause und Position, kein Bild und kein Ton. Jeder schaut über sein eigenes Abo.
 
-Version 0.3 lief im Praxistest 53 Minuten YouTube ohne Korrektur. Version 0.4-dev ist noch nicht am Fernseher getestet. Netflix geht noch nicht. Einen öffentlichen Server gibt es nicht, du brauchst einen eigenen.
+Version 0.3 lief im Praxistest 53 Minuten YouTube ohne Korrektur. Version 0.4 ist im Emulator mit einem simulierten Player getestet, aber noch auf keinem echten Fernseher. Netflix geht noch nicht. Einen öffentlichen Server gibt es nicht, du brauchst einen eigenen.
 
 - Einrichten und verbinden: [ANLEITUNG_ONLINE.md](ANLEITUNG_ONLINE.md)
 - Geräte und Streaming-Apps prüfen: [TESTANLEITUNG.md](TESTANLEITUNG.md)

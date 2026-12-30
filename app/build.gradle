@@ -6,8 +6,8 @@ android {
         applicationId 'io.github.philippbkrr.simulsofa'
         minSdk 26
         targetSdk 34
-        versionCode 4
-        versionName '0.4-dev'
+        versionCode 5
+        versionName '0.4.0-preview.1'
         // Voreingestellter Relay: ./gradlew -PrelayUrl=wss://relay.example/ws ... (leer = in der App eintragen)
         buildConfigField 'String', 'DEFAULT_SERVER', "\"${project.findProperty('relayUrl') ?: ''}\""
     }
